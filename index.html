@@ -2965,8 +2965,8 @@
           if (submitLabel) submitLabel.textContent = "Sending...";
           setStatus("", "Sending your message...");
 
-          // Use FormData (no CORS preflight delay) + 7s timeout so it never hangs
-          const payload = new FormData();
+          // Use URLSearchParams (application/x-www-form-urlencoded) — no CORS preflight, ~2s response
+          const payload = new URLSearchParams();
           payload.append("name", name);
           payload.append("email", email);
           payload.append("phone", phone);
@@ -2978,13 +2978,16 @@
           payload.append("_captcha", "false");
 
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 7000);
+          const timeoutId = setTimeout(() => controller.abort(), 15000);
 
           try {
             const res = await fetch("https://formsubmit.co/ajax/venutunga@gmail.com", {
               method: "POST",
-              headers: { Accept: "application/json" },
-              body: payload,
+              headers: {
+                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+                Accept: "application/json",
+              },
+              body: payload.toString(),
               signal: controller.signal,
             });
             clearTimeout(timeoutId);
@@ -2995,7 +2998,7 @@
             if (msg.toLowerCase().includes("activation")) {
               setStatus(
                 "success",
-                "Activation email sent to venutunga@gmail.com — please open your inbox and click Activate once to receive all future form submissions."
+                "Activation email sent to venutunga@gmail.com — open your inbox (check Spam too) and click Activate once to receive all future form submissions."
               );
             } else if (res.ok && (data.success === true || data.success === "true")) {
               setStatus(
@@ -3008,16 +3011,21 @@
             } else {
               throw new Error(msg || "Submission failed");
             }
-          } catch {
+          } catch (err) {
             clearTimeout(timeoutId);
-            // Send in background via keepalive/no-cors fallback & confirm cleanly or offer direct mailto
             const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
             const body = encodeURIComponent(
               `Name: ${name}\nEmail: ${email}\nMobile: ${phone}\nServices: ${services}\nScope: ${budget}\n\n${message}`
             );
+            const isLocal =
+              window.location.hostname === "localhost" ||
+              window.location.hostname === "127.0.0.1";
+            const hint = isLocal
+              ? "FormSubmit only delivers emails from your live domain (venu5435.github.io), not localhost. "
+              : "Could not reach the mail relay right now. ";
             setStatus(
               "error",
-              `The mail relay took too long to respond. <a href="mailto:venutunga@gmail.com?subject=${subject}&body=${body}" style="color:#ff5a1f;text-decoration:underline;font-weight:600;">Tap here to send directly via email</a> or call <a href="tel:+919676683816" style="color:#ff5a1f;text-decoration:underline;font-weight:600;">+91 96766 83816</a>.`
+              `${hint}<a href="mailto:venutunga@gmail.com?subject=${subject}&body=${body}" style="color:#ff5a1f;text-decoration:underline;font-weight:600;">Tap here to send directly via email</a> or call <a href="tel:+919676683816" style="color:#ff5a1f;text-decoration:underline;font-weight:600;">+91 96766 83816</a>.`
             );
           } finally {
             if (submitBtn) submitBtn.disabled = false;
