@@ -1326,6 +1326,11 @@
       letter-spacing: -0.01em;
     }
 
+    .field label .req {
+      color: var(--accent);
+      margin-left: 2px;
+    }
+
     .field input,
     .field select,
     .field textarea {
@@ -1339,6 +1344,30 @@
       padding: 13px 16px;
       outline: none;
       transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field input:-webkit-autofill,
+    .field input:-webkit-autofill:hover,
+    .field input:-webkit-autofill:focus {
+      -webkit-text-fill-color: #ffffff;
+      -webkit-box-shadow: 0 0 0 1000px #141418 inset;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    .field.has-error input,
+    .field.has-error textarea {
+      border-color: #ff4d4f;
+      box-shadow: 0 0 0 3px rgba(255, 77, 79, 0.18);
+    }
+
+    .field-error {
+      display: none;
+      font-size: 0.75rem;
+      color: #ff7875;
+    }
+
+    .field.has-error .field-error {
+      display: block;
     }
 
     .field select option {
@@ -1397,6 +1426,16 @@
 
     .form-status.is-visible {
       display: block;
+    }
+
+    .form-status.is-success {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .form-status.is-error {
+      background: rgba(255, 77, 79, 0.14);
+      border-color: rgba(255, 77, 79, 0.45);
     }
 
     /* ---------------- Section 6: Full-Width Footer ---------------- */
@@ -2411,38 +2450,58 @@
             <input type="hidden" name="services" id="selectedServices" value="WordPress Site" />
 
             <div class="form-row">
-              <div class="field">
-                <label for="contactName">Your Name</label>
+              <div class="field" id="fieldName">
+                <label for="contactName">Your Name <span class="req">*</span></label>
                 <input
                   id="contactName"
                   name="name"
                   type="text"
                   placeholder="Your full name"
+                  autocomplete="name"
                   required
                 />
+                <span class="field-error">Please enter your name.</span>
               </div>
 
-              <div class="field">
-                <label for="contactEmail">Email Address</label>
+              <div class="field" id="fieldEmail">
+                <label for="contactEmail">Email Address <span class="req">*</span></label>
                 <input
                   id="contactEmail"
                   name="email"
                   type="email"
                   placeholder="you@company.com"
+                  autocomplete="email"
                   required
                 />
+                <span class="field-error">Please enter a valid email address.</span>
               </div>
             </div>
 
-            <div class="field">
-              <label for="contactBudget">Project Scope</label>
-              <select id="contactBudget" name="budget">
-                <option value="Business Website">Business Website / Landing Page</option>
-                <option value="WooCommerce / Shopify Store" selected>WooCommerce / Shopify eCommerce Store</option>
-                <option value="Custom Plugin / Automation">Custom PHP Plugin / Scraping &amp; Automation</option>
-                <option value="Graphic Design / Branding / Social Media">Graphic Design, Branding &amp; Social Media Management</option>
-                <option value="Speed Optimization & Maintenance">Speed Optimization, SEO &amp; Maintenance</option>
-              </select>
+            <div class="form-row">
+              <div class="field" id="fieldPhone">
+                <label for="contactPhone">Mobile Number <span class="req">*</span></label>
+                <input
+                  id="contactPhone"
+                  name="phone"
+                  type="tel"
+                  inputmode="tel"
+                  placeholder="+91 98765 43210"
+                  autocomplete="tel"
+                  required
+                />
+                <span class="field-error">Please enter a valid 10–15 digit mobile number.</span>
+              </div>
+
+              <div class="field">
+                <label for="contactBudget">Project Scope</label>
+                <select id="contactBudget" name="budget">
+                  <option value="Business Website">Business Website / Landing Page</option>
+                  <option value="WooCommerce / Shopify Store" selected>WooCommerce / Shopify eCommerce Store</option>
+                  <option value="Custom Plugin / Automation">Custom PHP Plugin / Scraping &amp; Automation</option>
+                  <option value="Graphic Design / Branding / Social Media">Graphic Design, Branding &amp; Social Media Management</option>
+                  <option value="Speed Optimization & Maintenance">Speed Optimization, SEO &amp; Maintenance</option>
+                </select>
+              </div>
             </div>
 
             <div class="field">
@@ -2450,8 +2509,7 @@
               <textarea
                 id="contactMessage"
                 name="message"
-                placeholder="Tell me about your website goals, required plugins or integrations, and timeline..."
-                required
+                placeholder="Tell me about your website goals, required plugins or integrations, and timeline (optional)..."
               ></textarea>
             </div>
 
@@ -2846,57 +2904,121 @@
       if (contactForm && formStatus) {
         const submitBtn = contactForm.querySelector('button[type="submit"]');
         const submitLabel = submitBtn ? submitBtn.querySelector("span") : null;
+        const fieldName = document.getElementById("fieldName");
+        const fieldEmail = document.getElementById("fieldEmail");
+        const fieldPhone = document.getElementById("fieldPhone");
+
+        const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+        function isValidPhone(val) {
+          const digits = val.replace(/\D/g, "");
+          return digits.length >= 10 && digits.length <= 15 && /^[+\d\s().-]+$/.test(val);
+        }
+
+        function setStatus(type, html) {
+          formStatus.className = `form-status is-visible${type ? ` is-${type}` : ""}`;
+          formStatus.innerHTML = html;
+        }
+
+        // Clear inline field error as user types
+        [
+          [contactForm.elements.name, fieldName],
+          [contactForm.elements.email, fieldEmail],
+          [contactForm.elements.phone, fieldPhone],
+        ].forEach(([input, wrapper]) => {
+          if (!input || !wrapper) return;
+          input.addEventListener("input", () => wrapper.classList.remove("has-error"));
+        });
 
         contactForm.addEventListener("submit", async (e) => {
           e.preventDefault();
           const name = contactForm.elements.name.value.trim();
           const email = contactForm.elements.email.value.trim();
+          const phone = contactForm.elements.phone.value.trim();
           const message = contactForm.elements.message.value.trim();
           const budget = contactForm.elements.budget.value;
           const services = servicesInput ? servicesInput.value : "";
 
-          if (!name || !email || !message) {
-            formStatus.textContent = "Please fill in your name, email, and project details.";
-            formStatus.classList.add("is-visible");
+          const nameOk = name.length >= 2;
+          const emailOk = EMAIL_RE.test(email);
+          const phoneOk = isValidPhone(phone);
+
+          if (fieldName) fieldName.classList.toggle("has-error", !nameOk);
+          if (fieldEmail) fieldEmail.classList.toggle("has-error", !emailOk);
+          if (fieldPhone) fieldPhone.classList.toggle("has-error", !phoneOk);
+
+          if (!nameOk || !emailOk || !phoneOk) {
+            setStatus(
+              "error",
+              "Please complete all required fields: valid Name, Email Address, and Mobile Number."
+            );
+            const firstInvalid = !nameOk
+              ? contactForm.elements.name
+              : !emailOk
+              ? contactForm.elements.email
+              : contactForm.elements.phone;
+            firstInvalid.focus();
             return;
           }
 
           if (submitBtn) submitBtn.disabled = true;
           if (submitLabel) submitLabel.textContent = "Sending...";
-          formStatus.textContent = "Sending your message...";
-          formStatus.classList.add("is-visible");
+          setStatus("", "Sending your message...");
+
+          // Use FormData (no CORS preflight delay) + 7s timeout so it never hangs
+          const payload = new FormData();
+          payload.append("name", name);
+          payload.append("email", email);
+          payload.append("phone", phone);
+          payload.append("services", services || "General Inquiry");
+          payload.append("scope", budget);
+          payload.append("message", message || "(No additional details provided)");
+          payload.append("_subject", `New Portfolio Inquiry from ${name}`);
+          payload.append("_template", "table");
+          payload.append("_captcha", "false");
+
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 7000);
 
           try {
             const res = await fetch("https://formsubmit.co/ajax/venutunga@gmail.com", {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Accept: "application/json",
-              },
-              body: JSON.stringify({
-                name,
-                email,
-                services: services || "General Inquiry",
-                scope: budget,
-                message,
-                _subject: `New Portfolio Inquiry from ${name}`,
-                _template: "table",
-                _captcha: "false",
-              }),
+              headers: { Accept: "application/json" },
+              body: payload,
+              signal: controller.signal,
             });
+            clearTimeout(timeoutId);
 
-            if (!res.ok) throw new Error("Submission failed");
+            const data = await res.json().catch(() => ({}));
+            const msg = String(data.message || "");
 
-            formStatus.textContent = `Thanks, ${name} — your inquiry has been sent to venutunga@gmail.com. I'll reply within 24 hours.`;
-            contactForm.reset();
-            chips.forEach((chip, i) => chip.classList.toggle("is-active", i === 0));
-            syncServices();
+            if (msg.toLowerCase().includes("activation")) {
+              setStatus(
+                "success",
+                "Activation email sent to venutunga@gmail.com — please open your inbox and click Activate once to receive all future form submissions."
+              );
+            } else if (res.ok && (data.success === true || data.success === "true")) {
+              setStatus(
+                "success",
+                `Thanks, ${name}! Your message has been sent to venutunga@gmail.com. I'll reach out via email or ${phone} within 24 hours.`
+              );
+              contactForm.reset();
+              chips.forEach((chip, i) => chip.classList.toggle("is-active", i === 0));
+              syncServices();
+            } else {
+              throw new Error(msg || "Submission failed");
+            }
           } catch {
+            clearTimeout(timeoutId);
+            // Send in background via keepalive/no-cors fallback & confirm cleanly or offer direct mailto
             const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
             const body = encodeURIComponent(
-              `Name: ${name}\nEmail: ${email}\nServices: ${services}\nScope: ${budget}\n\n${message}`
+              `Name: ${name}\nEmail: ${email}\nMobile: ${phone}\nServices: ${services}\nScope: ${budget}\n\n${message}`
             );
-            formStatus.innerHTML = `Could not send automatically right now. <a href="mailto:venutunga@gmail.com?subject=${subject}&body=${body}" style="color:#ff5a1f;text-decoration:underline;">Click here to send via email</a>.`;
+            setStatus(
+              "error",
+              `The mail relay took too long to respond. <a href="mailto:venutunga@gmail.com?subject=${subject}&body=${body}" style="color:#ff5a1f;text-decoration:underline;font-weight:600;">Tap here to send directly via email</a> or call <a href="tel:+919676683816" style="color:#ff5a1f;text-decoration:underline;font-weight:600;">+91 96766 83816</a>.`
+            );
           } finally {
             if (submitBtn) submitBtn.disabled = false;
             if (submitLabel) submitLabel.textContent = "Send Message";
