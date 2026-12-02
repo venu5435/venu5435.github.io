@@ -1,0 +1,2919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venu Tunga — WordPress &amp; Front-End Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --accent: #ff5a1f;
+      --accent-hover: #ff6d38;
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.78);
+      --text-muted: rgba(255, 255, 255, 0.56);
+      --glass-bg: rgba(12, 12, 14, 0.42);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --container: 1220px;
+      --gutter: clamp(20px, 4.5vw, 56px);
+      --full-gutter: clamp(20px, 3.8vw, 56px);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      color-scheme: dark;
+      background-color: #050505;
+      scroll-behavior: smooth;
+      overscroll-behavior: none;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, sans-serif;
+      color: var(--text-primary);
+      background-color: #050505;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body.is-loading {
+      overflow: hidden;
+    }
+
+    /* ---------------- Cinematic Preloader ---------------- */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: #050505;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      transition: transform 0.95s cubic-bezier(0.76, 0, 0.24, 1),
+        opacity 0.55s ease 0.45s;
+      will-change: transform, opacity;
+    }
+
+    .preloader.is-done {
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+
+    .preloader-glow {
+      position: absolute;
+      width: min(68vw, 560px);
+      height: min(68vw, 560px);
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 90, 31, 0.22) 0%,
+        rgba(255, 90, 31, 0.06) 42%,
+        rgba(5, 5, 5, 0) 72%
+      );
+      filter: blur(28px);
+      animation: preloaderPulse 2.6s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes preloaderPulse {
+      0% {
+        transform: scale(0.92);
+        opacity: 0.72;
+      }
+      100% {
+        transform: scale(1.08);
+        opacity: 1;
+      }
+    }
+
+    .preloader-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(circle at center, #000 18%, transparent 72%);
+      -webkit-mask-image: radial-gradient(circle at center, #000 18%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .preloader-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 26px;
+      padding: 24px;
+      transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .preloader.is-exiting .preloader-inner {
+      opacity: 0;
+      transform: translateY(-22px) scale(0.96);
+    }
+
+    .preloader-ring-wrap {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      display: grid;
+      place-items: center;
+    }
+
+    .preloader-ring {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .preloader-ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.09);
+      stroke-width: 2.5;
+    }
+
+    .preloader-ring-fill {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 502.65;
+      stroke-dashoffset: 502.65;
+      filter: drop-shadow(0 0 10px rgba(255, 90, 31, 0.75));
+      transition: stroke-dashoffset 0.14s linear;
+    }
+
+    .preloader-orbit {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+      animation: spinSlow 10s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .preloader-count {
+      font-size: 2.65rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .preloader-count span {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-left: 2px;
+    }
+
+    .preloader-brand-mask {
+      overflow: hidden;
+    }
+
+    .preloader-brand {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      animation: slideUpIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .preloader-brand span {
+      color: var(--accent);
+    }
+
+    @keyframes slideUpIn {
+      from {
+        transform: translateY(110%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .preloader-status {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .preloader-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .preloader-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #ff8a5c);
+      box-shadow: 0 0 18px rgba(255, 90, 31, 0.8);
+      transition: width 0.14s linear;
+    }
+
+    /* Subtle hero settle-in once preloader lifts */
+    .hero-main,
+    .hero-pillars {
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.is-loading .hero-main,
+    body.is-loading .hero-pillars {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    /* Fixed full-viewport scroll animation canvas */
+    #canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+      background-color: #050505;
+    }
+
+    /* Subtle radial edge vignette so text stays crisp without obscuring the portrait */
+    .canvas-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.36) 0%,
+          rgba(0, 0, 0, 0.08) 28%,
+          rgba(0, 0, 0, 0.1) 68%,
+          rgba(0, 0, 0, 0.52) 100%
+        ),
+        radial-gradient(
+          ellipse 65% 70% at 50% 45%,
+          rgba(0, 0, 0, 0) 35%,
+          rgba(0, 0, 0, 0.4) 100%
+        );
+    }
+
+    /* Foreground page shell floating directly over the live scroll animation */
+    .page {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    /* ---------------- Full-Width Top Navigation ---------------- */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 20;
+      padding: 20px var(--full-gutter);
+      transition: background-color 0.3s ease, backdrop-filter 0.3s ease,
+        padding 0.3s ease, border-color 0.3s ease;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background-color: rgba(8, 8, 10, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .navbar.is-scrolled {
+      padding-block: 14px;
+      background-color: rgba(8, 8, 10, 0.58);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .navbar-inner {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      text-decoration: none;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 3vw, 38px);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(18px, 2.8vw, 36px);
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      transition: color 0.2s ease;
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+    }
+
+    /* Mobile menu button & drawer */
+    .nav-toggle {
+      display: none;
+      appearance: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-toggle:hover {
+      background: rgba(255, 90, 31, 0.18);
+      border-color: var(--accent);
+    }
+
+    .nav-toggle svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: 74px;
+      left: 0;
+      right: 0;
+      z-index: 19;
+      background: rgba(8, 8, 10, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 20px var(--full-gutter) 26px;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mobile-drawer.is-open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: none;
+      padding: 12px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      transition: color 0.2s ease;
+    }
+
+    .mobile-drawer a:last-child {
+      border-bottom: none;
+    }
+
+    .mobile-drawer a:hover {
+      color: var(--accent);
+    }
+
+    /* Pill CTA Buttons */
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 6px 6px 22px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.25s ease, background-color 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill .arrow-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-pill svg {
+      width: 15px;
+      height: 15px;
+      stroke-width: 2.2;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-pill:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-pill:hover svg {
+      transform: translateX(2px);
+    }
+
+    .btn-pill--light {
+      background: #ffffff;
+      color: #111111;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .btn-pill--light .arrow-circle {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-pill--accent {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 10px 30px rgba(255, 90, 31, 0.35);
+    }
+
+    .btn-pill--accent:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 12px 36px rgba(255, 90, 31, 0.45);
+    }
+
+    .btn-pill--accent .arrow-circle {
+      background: #ffffff;
+      color: var(--accent);
+    }
+
+    /* ---------------- Section 1: Hero ---------------- */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-top: 120px;
+      padding-bottom: clamp(44px, 6vh, 72px);
+    }
+
+    .hero-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      align-items: end;
+      gap: clamp(32px, 5vw, 72px);
+      margin-block: auto;
+      padding-block: clamp(36px, 7vh, 88px);
+    }
+
+    .hero-eyebrow {
+      font-size: clamp(1.1rem, 1.8vw, 1.55rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: rgba(255, 255, 255, 0.92);
+      margin-bottom: 10px;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-title {
+      font-size: clamp(3.1rem, 7vw, 6.2rem);
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: -0.045em;
+      color: #ffffff;
+      text-shadow: 0 6px 36px rgba(0, 0, 0, 0.48);
+    }
+
+    .hero-right {
+      justify-self: end;
+      max-width: 360px;
+      padding-bottom: 8px;
+    }
+
+    .hero-subhead {
+      font-size: clamp(1.35rem, 2.3vw, 2rem);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      margin-bottom: 14px;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-desc {
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
+    }
+
+    /* 4 numbered pillars at bottom of hero */
+    .hero-pillars {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      padding-top: clamp(28px, 4vh, 48px);
+    }
+
+    .pillar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pillar-num {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.01em;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .pillar-label {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+      letter-spacing: -0.01em;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
+    }
+
+    /* ---------------- Section 2: Brands Collaborated Strip (Real Logos Marquee) ---------------- */
+    .trusted-wrap {
+      padding-block: clamp(32px, 6vh, 72px);
+    }
+
+    .trusted-bar {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px 28px 40px 40px;
+      padding: clamp(24px, 3.2vw, 38px) clamp(24px, 4vw, 48px);
+      display: grid;
+      grid-template-columns: 185px minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(20px, 3.5vw, 44px);
+    }
+
+    .trusted-caption {
+      font-size: 0.82rem;
+      font-weight: 500;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .trusted-marquee {
+      overflow: hidden;
+      position: relative;
+      width: 100%;
+      background: rgba(5, 5, 6, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 20px;
+      padding: 16px 0;
+      -webkit-mask-image: linear-gradient(
+        90deg,
+        transparent 0%,
+        #000 7%,
+        #000 93%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        90deg,
+        transparent 0%,
+        #000 7%,
+        #000 93%,
+        transparent 100%
+      );
+    }
+
+    .trusted-track {
+      display: flex;
+      align-items: center;
+      gap: clamp(44px, 5.5vw, 76px);
+      width: max-content;
+      animation: brandMarquee 28s linear infinite;
+    }
+
+    .trusted-marquee:hover .trusted-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes brandMarquee {
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    .brand-logo-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 88px;
+      padding-inline: 10px;
+      opacity: 0.95;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-link:hover {
+      opacity: 1;
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .brand-logo-img {
+      display: block;
+      width: auto;
+      object-fit: contain;
+      user-select: none;
+    }
+
+    /* Per-logo dark-glass integration — enlarged & high contrast */
+    .brand-logo--caelion {
+      height: 32px;
+    }
+
+    .brand-logo--cybersphere {
+      height: 44px;
+    }
+
+    .brand-logo--parishva {
+      height: 78px;
+      mix-blend-mode: lighten;
+      filter: brightness(1.12);
+    }
+
+    .brand-logo--aamogh {
+      height: 84px;
+      filter: invert(1) grayscale(1) contrast(1.6) brightness(1.15);
+      mix-blend-mode: screen;
+    }
+
+    .brand-logo--aanagha {
+      height: 76px;
+      filter: invert(1) hue-rotate(180deg) contrast(1.18) brightness(1.1);
+      mix-blend-mode: screen;
+    }
+
+    .brand-logo--agamadhara {
+      height: 84px;
+      filter: invert(1) hue-rotate(180deg) saturate(1.25) brightness(1.12);
+      mix-blend-mode: screen;
+    }
+
+    .scroll-breath {
+      height: clamp(64px, 12vh, 120px);
+    }
+
+    /* ---------------- Section 3: Selected Projects ---------------- */
+    .projects-section {
+      padding-top: clamp(56px, 8vh, 104px);
+      padding-bottom: clamp(64px, 10vh, 120px);
+    }
+
+    .section-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(36px, 6vw, 84px);
+      align-items: start;
+      margin-bottom: clamp(48px, 7vh, 80px);
+    }
+
+    .section-eyebrow {
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--accent);
+      margin-bottom: 16px;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .section-title {
+      font-size: clamp(2.25rem, 4.2vw, 3.7rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.038em;
+      color: #ffffff;
+      text-shadow: 0 6px 32px rgba(0, 0, 0, 0.58);
+    }
+
+    .section-right {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(24px, 3.5vw, 38px);
+      padding-top: 6px;
+    }
+
+    .section-lead {
+      font-size: clamp(1.1rem, 1.75vw, 1.45rem);
+      font-weight: 500;
+      line-height: 1.45;
+      letter-spacing: -0.02em;
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 3px 22px rgba(0, 0, 0, 0.62);
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .cta-caption {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    /* 5-project editorial glass grid (3 on row 1, 2 spanning row 2) */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: clamp(16px, 2.2vw, 24px);
+    }
+
+    .project-card {
+      grid-column: span 2;
+      position: relative;
+      border-radius: 24px;
+      padding: clamp(24px, 2.8vw, 32px);
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.4s ease;
+    }
+
+    .project-card--wide {
+      grid-column: span 3;
+    }
+
+    .project-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255, 90, 31, 0.45);
+      background: rgba(16, 16, 20, 0.56);
+      box-shadow: 0 32px 72px rgba(0, 0, 0, 0.56);
+    }
+
+    .project-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .project-cat {
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .project-title {
+      font-size: clamp(1.2rem, 1.8vw, 1.42rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .project-desc {
+      font-size: 0.91rem;
+      line-height: 1.62;
+      color: var(--text-secondary);
+    }
+
+    .project-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .project-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 90, 31, 0.14);
+      border: 1px solid rgba(255, 90, 31, 0.35);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .project-link:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .project-link svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tag {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.72);
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    /* ---------------- Section 4: About & Experience ---------------- */
+    .bio-section {
+      padding-block: clamp(64px, 10vh, 120px);
+    }
+
+    .bio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: clamp(36px, 6vw, 84px);
+      align-items: start;
+      margin-bottom: clamp(44px, 6vh, 68px);
+    }
+
+    .availability-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 26px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .availability-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .bio-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-top: 6px;
+    }
+
+    .bio-text {
+      font-size: 0.96rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
+    }
+
+    .bio-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 14px;
+      padding-top: 26px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .metric-val {
+      font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    .metric-val span {
+      color: var(--accent);
+    }
+
+    .metric-label {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .bio-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(16px, 2.2vw, 24px);
+    }
+
+    .bio-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: clamp(24px, 3vw, 32px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    .bio-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(16, 16, 20, 0.54);
+    }
+
+    .exp-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .exp-period {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .bio-card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .exp-company {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 4px;
+    }
+
+    .bio-card-desc {
+      font-size: 0.88rem;
+      line-height: 1.62;
+      color: var(--text-secondary);
+    }
+
+    /* Skills & Education strip */
+    .skills-bar {
+      margin-top: clamp(20px, 3vw, 28px);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: clamp(22px, 3vw, 30px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+    }
+
+    .skills-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .skills-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .edu-box {
+      padding-left: 24px;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .edu-degree {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .edu-meta {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    /* ---------------- Section 4B: Other Services (Team Offerings) ---------------- */
+    .services-section {
+      padding-block: clamp(56px, 9vh, 108px);
+    }
+
+    .services-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(16px, 2.2vw, 24px);
+    }
+
+    .service-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: clamp(26px, 3vw, 34px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    .service-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255, 90, 31, 0.45);
+      background: rgba(16, 16, 20, 0.56);
+    }
+
+    .service-card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      margin-top: 4px;
+      transition: gap 0.2s ease, color 0.2s ease;
+    }
+
+    .service-card-cta:hover {
+      gap: 12px;
+      color: var(--accent-hover);
+    }
+
+    .service-card-cta svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ---------------- Section 5: Contact Form ---------------- */
+    .contact-section {
+      padding-top: clamp(48px, 8vh, 96px);
+      padding-bottom: clamp(72px, 11vh, 130px);
+    }
+
+    .contact-panel {
+      background: rgba(12, 12, 14, 0.46);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 32px;
+      padding: clamp(28px, 5vw, 60px);
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: clamp(36px, 5.5vw, 72px);
+      align-items: start;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .contact-subtext {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 420px;
+    }
+
+    .contact-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 8px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .contact-meta-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .contact-meta-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .contact-meta-value {
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: #ffffff;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    a.contact-meta-value:hover {
+      color: var(--accent);
+    }
+
+    .social-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease,
+        transform 0.2s ease, color 0.2s ease;
+    }
+
+    .social-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .social-btn:hover {
+      background: rgba(255, 90, 31, 0.16);
+      border-color: var(--accent);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .footer-social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-social-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .service-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.82);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .chip:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+    }
+
+    .chip.is-active {
+      background: rgba(255, 90, 31, 0.18);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.78);
+      letter-spacing: -0.01em;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 13px 16px;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field select option {
+      background-color: #111113;
+      color: #ffffff;
+    }
+
+    .field textarea {
+      min-height: 124px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: rgba(255, 255, 255, 0.36);
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.07);
+      box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.18);
+    }
+
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .form-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .btn-submit {
+      border: none;
+      font-family: inherit;
+    }
+
+    .form-status {
+      display: none;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(255, 90, 31, 0.14);
+      border: 1px solid rgba(255, 90, 31, 0.42);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #ffffff;
+    }
+
+    .form-status.is-visible {
+      display: block;
+    }
+
+    /* ---------------- Section 6: Full-Width Footer ---------------- */
+    .site-footer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+    }
+
+    .footer-shell {
+      width: 100%;
+      background: rgba(8, 8, 10, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--glass-border);
+      padding: clamp(48px, 6vw, 72px) var(--full-gutter) clamp(28px, 4vw, 38px);
+    }
+
+    .footer-top {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 0.9fr);
+      gap: clamp(32px, 5vw, 64px);
+      padding-bottom: clamp(36px, 5vw, 52px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .footer-brand {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      text-decoration: none;
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+
+    .footer-brand span {
+      color: var(--accent);
+    }
+
+    .footer-tagline {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+      max-width: 360px;
+    }
+
+    .footer-col-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .footer-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .footer-list a {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer-list a:hover {
+      color: #ffffff;
+    }
+
+    .footer-bottom {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 24px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .back-to-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255, 255, 255, 0.82);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .back-to-top:hover {
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .back-to-top svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Scroll reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 {
+      transition-delay: 0.08s;
+    }
+
+    .reveal-delay-2 {
+      transition-delay: 0.16s;
+    }
+
+    /* ---------------- Responsive (Large, Medium Tablet, Small Mobile) ---------------- */
+    @media (min-width: 1600px) {
+      :root {
+        --container: 1340px;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .projects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .project-card,
+      .project-card--wide {
+        grid-column: span 1;
+      }
+
+      .projects-grid .project-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+
+      .bio-cards,
+      .services-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .bio-cards > :last-child:nth-child(odd),
+      .services-cards > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .hero {
+        min-height: 100svh;
+      }
+
+      .hero-main {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .hero-right {
+        justify-self: start;
+        max-width: 480px;
+      }
+
+      .hero-pillars {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .trusted-bar {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .section-header,
+      .bio-grid,
+      .skills-bar,
+      .contact-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-top {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .footer-top > :first-child {
+        grid-column: 1 / -1;
+      }
+
+      .edu-box {
+        padding-left: 0;
+        padding-top: 20px;
+        border-left: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .nav-toggle {
+        display: grid;
+      }
+
+      .projects-grid,
+      .bio-cards,
+      .services-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .projects-grid .project-card:last-child:nth-child(odd),
+      .bio-cards > :last-child:nth-child(odd),
+      .services-cards > :last-child:nth-child(odd) {
+        grid-column: span 1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .navbar {
+        padding-block: 14px;
+      }
+
+      .hero {
+        padding-top: 96px;
+        padding-bottom: 36px;
+      }
+
+      .hero-title {
+        font-size: clamp(2.45rem, 11vw, 3.5rem);
+      }
+
+      .hero-pillars {
+        gap: 16px;
+      }
+
+      .trusted-bar {
+        padding: 20px 18px;
+        border-radius: 22px 22px 28px 28px;
+      }
+
+      .brand-logo-link {
+        height: 68px;
+      }
+
+      .brand-logo--caelion {
+        height: 24px;
+      }
+
+      .brand-logo--cybersphere {
+        height: 34px;
+      }
+
+      .brand-logo--parishva {
+        height: 60px;
+      }
+
+      .brand-logo--aamogh,
+      .brand-logo--agamadhara {
+        height: 64px;
+      }
+
+      .brand-logo--aanagha {
+        height: 58px;
+      }
+
+      .contact-panel {
+        padding: 24px 18px;
+        border-radius: 24px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .bio-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .metric-val {
+        font-size: 1.55rem;
+      }
+
+      .footer-top {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .navbar .btn-pill {
+        padding: 5px 5px 5px 14px;
+        gap: 8px;
+        font-size: 0.8rem;
+      }
+
+      .navbar .btn-pill .arrow-circle {
+        width: 28px;
+        height: 28px;
+      }
+
+      .preloader-ring-wrap {
+        width: 148px;
+        height: 148px;
+      }
+
+      .preloader-count {
+        font-size: 2.2rem;
+      }
+
+      .form-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-submit {
+        justify-content: space-between;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body class="is-loading">
+  <!-- Cinematic Preloader -->
+  <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Loading portfolio">
+    <div class="preloader-glow" aria-hidden="true"></div>
+    <div class="preloader-grid" aria-hidden="true"></div>
+    <div class="preloader-inner">
+      <div class="preloader-ring-wrap">
+        <div class="preloader-orbit" aria-hidden="true"></div>
+        <svg class="preloader-ring" viewBox="0 0 176 176" aria-hidden="true">
+          <circle class="preloader-ring-track" cx="88" cy="88" r="80" />
+          <circle class="preloader-ring-fill" id="preloaderRing" cx="88" cy="88" r="80" />
+        </svg>
+        <div class="preloader-count" id="preloaderCount">00<span>%</span></div>
+      </div>
+      <div class="preloader-brand-mask">
+        <p class="preloader-brand">Venu Tunga<span>.</span></p>
+      </div>
+      <p class="preloader-status" id="preloaderStatus">Loading Experience</p>
+    </div>
+    <div class="preloader-bar" aria-hidden="true">
+      <div class="preloader-bar-fill" id="preloaderBar"></div>
+    </div>
+  </div>
+
+  <!-- Full-viewport Scroll Animation Canvas -->
+  <canvas id="canvas"></canvas>
+  <div class="canvas-scrim" aria-hidden="true"></div>
+
+  <!-- Full-Width Top Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <a href="#home" class="brand">Venu Tunga<span>.</span></a>
+      <nav class="nav-right" aria-label="Primary">
+        <ul class="nav-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+        <a href="#contact" class="btn-pill btn-pill--light">
+          <span>Get in touch</span>
+          <span class="arrow-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </span>
+        </a>
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16" />
+            <path d="M4 12h16" />
+            <path d="M4 17h16" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+    <a href="#home">Home</a>
+    <a href="#projects">Projects</a>
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <main class="page">
+    <!-- Section 1: Hero -->
+    <section class="hero" id="home">
+      <div class="container">
+        <div class="hero-main">
+          <div>
+            <p class="hero-eyebrow">Hey, I'm Venu Tunga</p>
+            <h1 class="hero-title">WordPress &amp;<br />Front-End</h1>
+          </div>
+          <div class="hero-right">
+            <h2 class="hero-subhead">Fast, scalable web<br />built to convert.</h2>
+            <p class="hero-desc">
+              4 years building responsive WordPress websites, WooCommerce stores,
+              custom PHP plugins, and automated deployment pipelines.
+            </p>
+          </div>
+        </div>
+
+        <div class="hero-pillars">
+          <div class="pillar">
+            <span class="pillar-num">#01</span>
+            <span class="pillar-label">WordPress Development</span>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">#02</span>
+            <span class="pillar-label">WooCommerce &amp; Shopify</span>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">#03</span>
+            <span class="pillar-label">Custom PHP &amp; Automation</span>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">#04</span>
+            <span class="pillar-label">SEO &amp; Performance</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Brands Collaborated (Real Logos from Brands/) -->
+    <section class="trusted-wrap" aria-label="Brands collaborated with">
+      <div class="container">
+        <div class="trusted-bar reveal">
+          <p class="trusted-caption">Brands I've<br />Collaborated With</p>
+          <div class="trusted-marquee">
+            <div class="trusted-track">
+              <!-- Set 1 -->
+              <a href="https://caelion.global" target="_blank" rel="noopener noreferrer" class="brand-logo-link" aria-label="Caelion">
+                <img src="Brands/caelion-white.svg" alt="Caelion" class="brand-logo-img brand-logo--caelion" />
+              </a>
+              <a href="https://cysphere.net" target="_blank" rel="noopener noreferrer" class="brand-logo-link" aria-label="Cybersphere">
+                <img src="Brands/logo-cybersphere@2x.png" alt="Cybersphere" class="brand-logo-img brand-logo--cybersphere" />
+              </a>
+              <a href="https://parishva.in" target="_blank" rel="noopener noreferrer" class="brand-logo-link" aria-label="Parishva Branding Studio">
+                <img src="Brands/logo.webp" alt="Parishva Branding Studio" class="brand-logo-img brand-logo--parishva" />
+              </a>
+              <a href="https://aamogh.co.in" target="_blank" rel="noopener noreferrer" class="brand-logo-link" aria-label="Aamogh">
+                <img src="Brands/Brown_and_White_Simple_Skincare_Logo_90x@2x.avif" alt="Aamogh Jewelry" class="brand-logo-img brand-logo--aamogh" />
+              </a>
+              <a href="https://aanagha.co" target="_blank" rel="noopener noreferrer" class="brand-logo-link" aria-label="Aanagha">
+                <img src="Brands/IMG_7557_n.avif" alt="Aanagha Artisan Touch" class="brand-logo-img brand-logo--aanagha" />
+              </a>
+              <a href="https://agamadhara.com" target="_blank" rel="noopener noreferrer" class="brand-logo-link" aria-label="Agamadhara">
+                <img src="Brands/rn-image_picker_lib_temp_98d073f4-0ab3-4579-bb56-eaf94ce7bfbc.avif" alt="Agamadhara" class="brand-logo-img brand-logo--agamadhara" />
+              </a>
+
+              <!-- Set 2 (seamless loop) -->
+              <a href="https://caelion.global" target="_blank" rel="noopener noreferrer" class="brand-logo-link" aria-hidden="true" tabindex="-1">
+                <img src="Brands/caelion-white.svg" alt="" class="brand-logo-img brand-logo--caelion" />
+              </a>
+              <a href="https://cysphere.net" target="_blank" rel="noopener noreferrer" class="brand-logo-link" aria-hidden="true" tabindex="-1">
+                <img src="Brands/logo-cybersphere@2x.png" alt="" class="brand-logo-img brand-logo--cybersphere" />
+              </a>
+              <a href="https://parishva.in" target="_blank" rel="noopener noreferrer" class="brand-logo-link" aria-hidden="true" tabindex="-1">
+                <img src="Brands/logo.webp" alt="" class="brand-logo-img brand-logo--parishva" />
+              </a>
+              <a href="https://aamogh.co.in" target="_blank" rel="noopener noreferrer" class="brand-logo-link" aria-hidden="true" tabindex="-1">
+                <img src="Brands/Brown_and_White_Simple_Skincare_Logo_90x@2x.avif" alt="" class="brand-logo-img brand-logo--aamogh" />
+              </a>
+              <a href="https://aanagha.co" target="_blank" rel="noopener noreferrer" class="brand-logo-link" aria-hidden="true" tabindex="-1">
+                <img src="Brands/IMG_7557_n.avif" alt="" class="brand-logo-img brand-logo--aanagha" />
+              </a>
+              <a href="https://agamadhara.com" target="_blank" rel="noopener noreferrer" class="brand-logo-link" aria-hidden="true" tabindex="-1">
+                <img src="Brands/rn-image_picker_lib_temp_98d073f4-0ab3-4579-bb56-eaf94ce7bfbc.avif" alt="" class="brand-logo-img brand-logo--agamadhara" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="scroll-breath" aria-hidden="true"></div>
+
+    <!-- Section 3: Selected Projects (From Resume) -->
+    <section class="projects-section" id="projects">
+      <div class="container">
+        <div class="section-header">
+          <div class="reveal">
+            <p class="section-eyebrow">Selected Projects</p>
+            <h2 class="section-title">
+              Building Web<br />Experiences That<br />Scale Effortlessly
+            </h2>
+          </div>
+
+          <div class="section-right reveal reveal-delay-1">
+            <p class="section-lead">
+              From GitHub-deployed business websites and custom QA browser extensions
+              to high-converting WooCommerce and Shopify stores.
+            </p>
+            <div class="cta-row">
+              <p class="cta-caption">
+                Have a project in mind?<br />Let's build it together
+              </p>
+              <a href="#contact" class="btn-pill btn-pill--accent">
+                <span>Get in touch</span>
+                <span class="arrow-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14" />
+                    <path d="m13 6 6 6-6 6" />
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="projects-grid">
+          <!-- Project 01 -->
+          <article class="project-card reveal">
+            <div>
+              <div class="project-top">
+                <span class="pillar-num">#01</span>
+                <span class="project-cat">CI/CD Web</span>
+              </div>
+              <h3 class="project-title" style="margin-top: 16px;">Business Websites</h3>
+              <p class="project-desc">
+                Built and hosted via GitHub with an automated deployment pipeline that
+                pushes changes directly to live production domains.
+              </p>
+              <div class="project-links">
+                <a href="https://caelion.global" target="_blank" rel="noopener noreferrer" class="project-link">
+                  <span>caelion.global</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+                </a>
+                <a href="https://cysphere.net" target="_blank" rel="noopener noreferrer" class="project-link">
+                  <span>cysphere.net</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+                </a>
+                <a href="https://parishva.in" target="_blank" rel="noopener noreferrer" class="project-link">
+                  <span>parishva.in</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+                </a>
+              </div>
+            </div>
+            <div class="project-tags">
+              <span class="tag">GitHub Pipelines</span>
+              <span class="tag">HTML5 &amp; CSS3</span>
+              <span class="tag">JavaScript</span>
+            </div>
+          </article>
+
+          <!-- Project 02 -->
+          <article class="project-card reveal reveal-delay-1">
+            <div>
+              <div class="project-top">
+                <span class="pillar-num">#02</span>
+                <span class="project-cat">Developer Tool</span>
+              </div>
+              <h3 class="project-title" style="margin-top: 16px;">Site QA Chrome Extension</h3>
+              <p class="project-desc">
+                Custom Chrome extension developed for rapid website quality checking,
+                complete with screenshot generation and a built-in snipping tool.
+              </p>
+              <div class="project-links">
+                <a href="https://github.com/venu5435" target="_blank" rel="noopener noreferrer" class="project-link">
+                  <span>View on GitHub</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+                </a>
+              </div>
+            </div>
+            <div class="project-tags">
+              <span class="tag">Chrome Extension</span>
+              <span class="tag">JavaScript</span>
+              <span class="tag">Website QA</span>
+            </div>
+          </article>
+
+          <!-- Project 03 -->
+          <article class="project-card reveal reveal-delay-2">
+            <div>
+              <div class="project-top">
+                <span class="pillar-num">#03</span>
+                <span class="project-cat">eCommerce</span>
+              </div>
+              <h3 class="project-title" style="margin-top: 16px;">Shopify Stores</h3>
+              <p class="project-desc">
+                Developed custom Shopify eCommerce stores, including a jewelry storefront,
+                with three new brand stores currently in progress.
+              </p>
+              <div class="project-links">
+                <a href="https://aamogh.co.in" target="_blank" rel="noopener noreferrer" class="project-link">
+                  <span>aamogh.co.in</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+                </a>
+                <a href="https://aanagha.co" target="_blank" rel="noopener noreferrer" class="project-link">
+                  <span>aanagha.co</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+                </a>
+                <a href="https://agamadhara.com" target="_blank" rel="noopener noreferrer" class="project-link">
+                  <span>agamadhara.com</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+                </a>
+              </div>
+            </div>
+            <div class="project-tags">
+              <span class="tag">Shopify</span>
+              <span class="tag">Jewelry Store</span>
+              <span class="tag">In Progress</span>
+            </div>
+          </article>
+
+          <!-- Project 04 -->
+          <article class="project-card project-card--wide reveal">
+            <div>
+              <div class="project-top">
+                <span class="pillar-num">#04</span>
+                <span class="project-cat">Global Clients</span>
+              </div>
+              <h3 class="project-title" style="margin-top: 16px;">GoDaddy &amp; Freelance WooCommerce</h3>
+              <p class="project-desc">
+                Built and managed multiple WooCommerce sites for international clients across
+                several countries—implementing simple, variable, bookable, and subscription
+                products, bulk CSV product imports, custom checkout logic, and ongoing Jira-tracked
+                technical support.
+              </p>
+            </div>
+            <div class="project-tags">
+              <span class="tag">WooCommerce</span>
+              <span class="tag">Bookly &amp; WP Members</span>
+              <span class="tag">CSV Imports</span>
+              <span class="tag">GoDaddy</span>
+              <span class="tag">Jira</span>
+            </div>
+          </article>
+
+          <!-- Project 05 -->
+          <article class="project-card project-card--wide reveal reveal-delay-1">
+            <div>
+              <div class="project-top">
+                <span class="pillar-num">#05</span>
+                <span class="project-cat">Custom Builds</span>
+              </div>
+              <h3 class="project-title" style="margin-top: 16px;">Other Websites &amp; Web Apps</h3>
+              <p class="project-desc">
+                Engineered a full-stack pizza ordering platform using PHP and MySQL, delivered
+                a custom hospital website tailored to clinical and patient requirements, and
+                built a responsive preschool website in Hyderabad.
+              </p>
+            </div>
+            <div class="project-tags">
+              <span class="tag">PHP</span>
+              <span class="tag">MySQL</span>
+              <span class="tag">WordPress</span>
+              <span class="tag">Responsive UI</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: About & Professional Experience -->
+    <section class="bio-section" id="about">
+      <div class="container">
+        <div class="bio-grid">
+          <div class="reveal">
+            <p class="section-eyebrow">About Me</p>
+            <h2 class="section-title">
+              4 Years Building<br />High-Performing<br />Websites &amp; Stores
+            </h2>
+            <div class="availability-pill">
+              <span class="availability-dot" aria-hidden="true"></span>
+              <span>Siddipet, Telangana · Open for projects</span>
+            </div>
+          </div>
+
+          <div class="bio-copy reveal reveal-delay-1">
+            <p class="section-lead">
+              WordPress &amp; Front-End Developer specializing in WooCommerce—bookable,
+              variable, and subscription products, bulk CSV imports, and eCommerce data scraping.
+            </p>
+            <p class="bio-text">
+              I build custom PHP code and business plugins (including AI-assisted WPCode snippets),
+              ship sites through GitHub deployment pipelines, and collaborate with international
+              clients via GoDaddy and Jira—always prioritizing usability, accessibility, and
+              speed optimization with WP Rocket, Smush Pro, and Yoast SEO.
+            </p>
+
+            <div class="bio-metrics">
+              <div>
+                <p class="metric-val">4<span>+</span></p>
+                <p class="metric-label">Years Experience</p>
+              </div>
+              <div>
+                <p class="metric-val">3</p>
+                <p class="metric-label">Companies &amp; Agencies</p>
+              </div>
+              <div>
+                <p class="metric-val">3</p>
+                <p class="metric-label">Languages (EN·HI·TE)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Professional Experience -->
+        <div class="bio-cards">
+          <div class="bio-card reveal">
+            <div class="exp-meta">
+              <span class="pillar-num">#01</span>
+              <span class="exp-period">2024 – Present</span>
+            </div>
+            <h3 class="bio-card-title">WordPress Integrator</h3>
+            <p class="exp-company">Vsplash · Gachibowli, Hyderabad</p>
+            <p class="bio-card-desc">
+              Design UI in Figma and implement responsive sites with Beaver Builder &amp; Elementor.
+              Build WooCommerce solutions with WP Members, Directories, Bookly, Gravity Forms &amp;
+              REST API, plus speed/SEO tuning via WP Rocket, Smush Pro, and Yoast SEO.
+            </p>
+          </div>
+
+          <div class="bio-card reveal reveal-delay-1">
+            <div class="exp-meta">
+              <span class="pillar-num">#02</span>
+              <span class="exp-period">Aug 2022 – Dec 2023</span>
+            </div>
+            <h3 class="bio-card-title">WordPress Developer</h3>
+            <p class="exp-company">Affinityx · Pune</p>
+            <p class="bio-card-desc">
+              Designed and developed user-friendly WordPress websites using Visual Composer and
+              WPBakery. Supported global clients on GoDaddy-hosted domains and delivered
+              Jira-tracked requirements focused on usability and accessibility.
+            </p>
+          </div>
+
+          <div class="bio-card reveal reveal-delay-2">
+            <div class="exp-meta">
+              <span class="pillar-num">#03</span>
+              <span class="exp-period">Mar 2022 – Jun 2022</span>
+            </div>
+            <h3 class="bio-card-title">Web Developer Intern</h3>
+            <p class="exp-company">Rainmakers.cafe · Hyderabad</p>
+            <p class="bio-card-desc">
+              Developed and customized WordPress themes, plugins, and websites with reusable code.
+              Optimized core functionality for cleaner admin workflows and collaborated with
+              teammates to ship scalable web solutions.
+            </p>
+          </div>
+        </div>
+
+        <!-- Technical Skills & Education -->
+        <div class="skills-bar reveal">
+          <div>
+            <p class="skills-label">Technical Skills &amp; Stack</p>
+            <div class="skills-pills">
+              <span class="tag">WordPress</span>
+              <span class="tag">WooCommerce</span>
+              <span class="tag">Elementor</span>
+              <span class="tag">Beaver Builder</span>
+              <span class="tag">WPBakery</span>
+              <span class="tag">REST API</span>
+              <span class="tag">PHP &amp; MySQL</span>
+              <span class="tag">HTML5 / CSS3 / JS</span>
+              <span class="tag">Shopify</span>
+              <span class="tag">Figma</span>
+              <span class="tag">Web Scraping</span>
+              <span class="tag">WPCode</span>
+              <span class="tag">WP Rocket &amp; Yoast SEO</span>
+              <span class="tag">Git &amp; GitHub</span>
+              <span class="tag">GoDaddy &amp; Jira</span>
+            </div>
+          </div>
+
+          <div class="edu-box">
+            <p class="skills-label">Education &amp; Languages</p>
+            <p class="edu-degree">Bachelor of Commerce</p>
+            <p class="edu-meta">
+              Acharya Nagarjuna University · 2019 – 2022<br />
+              Languages: English, Hindi, Telugu
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4B: Other Services by Me & My Team -->
+    <section class="services-section" id="services">
+      <div class="container">
+        <div class="section-header">
+          <div class="reveal">
+            <p class="section-eyebrow">Other Services · Me &amp; My Team</p>
+            <h2 class="section-title">
+              Complete Creative<br />Support Beyond<br />Development
+            </h2>
+          </div>
+
+          <div class="section-right reveal reveal-delay-1">
+            <p class="section-lead">
+              Alongside WordPress, WooCommerce, and front-end development, me and my
+              team also provide end-to-end creative and digital services to help your
+              brand look sharp and grow consistently.
+            </p>
+            <div class="cta-row">
+              <p class="cta-caption">
+                Need creative support for your brand?<br />Contact for more details
+              </p>
+              <a href="#contact" class="btn-pill btn-pill--accent">
+                <span>Contact for details</span>
+                <span class="arrow-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14" />
+                    <path d="m13 6 6 6-6 6" />
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="services-cards">
+          <article class="service-card reveal">
+            <div>
+              <div class="project-top">
+                <span class="pillar-num">#01</span>
+                <span class="project-cat">Visuals</span>
+              </div>
+              <h3 class="project-title" style="margin-top: 16px;">Graphic Design</h3>
+              <p class="project-desc">
+                High-impact marketing creatives, ad banners, promotional graphics,
+                packaging layouts, and print or digital collateral tailored to your brand.
+              </p>
+            </div>
+            <a href="#contact" class="service-card-cta">
+              <span>Contact for more details</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+            </a>
+          </article>
+
+          <article class="service-card reveal reveal-delay-1">
+            <div>
+              <div class="project-top">
+                <span class="pillar-num">#02</span>
+                <span class="project-cat">Identity</span>
+              </div>
+              <h3 class="project-title" style="margin-top: 16px;">Branding</h3>
+              <p class="project-desc">
+                Cohesive brand identities—logos, color systems, typography, and brand
+                guidelines crafted to make your business instantly recognizable.
+              </p>
+            </div>
+            <a href="#contact" class="service-card-cta">
+              <span>Contact for more details</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+            </a>
+          </article>
+
+          <article class="service-card reveal reveal-delay-2">
+            <div>
+              <div class="project-top">
+                <span class="pillar-num">#03</span>
+                <span class="project-cat">Growth</span>
+              </div>
+              <h3 class="project-title" style="margin-top: 16px;">Social Media Management</h3>
+              <p class="project-desc">
+                End-to-end content planning, creative posts, reels &amp; campaign design,
+                and consistent social presence management to engage and grow your audience.
+              </p>
+            </div>
+            <a href="#contact" class="service-card-cta">
+              <span>Contact for more details</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Contact Form (Before Footer) -->
+    <section class="contact-section" id="contact">
+      <div class="container">
+        <div class="contact-panel reveal">
+          <div class="contact-info">
+            <div>
+              <p class="section-eyebrow">Start a Project</p>
+              <h2 class="section-title">
+                Let's Build<br />Something<br />That Performs
+              </h2>
+            </div>
+
+            <p class="contact-subtext">
+              Looking for a WordPress developer, WooCommerce specialist, or Shopify build?
+              Share your requirements and I'll get back to you within 24 hours.
+            </p>
+
+            <div class="contact-meta">
+              <div class="contact-meta-row">
+                <span class="contact-meta-label">Email</span>
+                <a href="mailto:venutunga@gmail.com" class="contact-meta-value">
+                  venutunga@gmail.com
+                </a>
+              </div>
+
+              <div class="contact-meta-row">
+                <span class="contact-meta-label">Phone</span>
+                <a href="tel:+919676683816" class="contact-meta-value">
+                  +91 96766 83816
+                </a>
+              </div>
+
+              <div class="contact-meta-row">
+                <span class="contact-meta-label">Location</span>
+                <span class="contact-meta-value">Siddipet, Telangana, India · Remote Worldwide</span>
+              </div>
+
+              <div class="contact-meta-row">
+                <span class="contact-meta-label">Social Profiles</span>
+                <div class="social-row">
+                  <a
+                    href="https://www.linkedin.com/in/venu-tunga/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="social-btn"
+                    aria-label="Venu Tunga on LinkedIn"
+                  >
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                    </svg>
+                    <span>LinkedIn</span>
+                  </a>
+                  <a
+                    href="https://github.com/venu5435"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="social-btn"
+                    aria-label="Venu Tunga on GitHub"
+                  >
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z" />
+                    </svg>
+                    <span>GitHub</span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="contact-meta-row">
+                <span class="contact-meta-label">Select Services</span>
+                <div class="service-chips" role="group" aria-label="Services">
+                  <button type="button" class="chip is-active" data-service="WordPress Site">
+                    WordPress Site
+                  </button>
+                  <button type="button" class="chip" data-service="WooCommerce">
+                    WooCommerce
+                  </button>
+                  <button type="button" class="chip" data-service="Shopify Store">
+                    Shopify Store
+                  </button>
+                  <button type="button" class="chip" data-service="Custom PHP / SEO">
+                    Custom PHP / SEO
+                  </button>
+                  <button type="button" class="chip" data-service="Graphic Design">
+                    Graphic Design
+                  </button>
+                  <button type="button" class="chip" data-service="Branding">
+                    Branding
+                  </button>
+                  <button type="button" class="chip" data-service="Social Media Management">
+                    Social Media Management
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form
+            class="contact-form"
+            id="contactForm"
+            action="https://formsubmit.co/venutunga@gmail.com"
+            method="POST"
+            novalidate
+          >
+            <input type="hidden" name="_subject" value="New Portfolio Inquiry — Venu Tunga" />
+            <input type="hidden" name="_template" value="table" />
+            <input type="hidden" name="_captcha" value="false" />
+            <input type="text" name="_honey" style="display: none" tabindex="-1" autocomplete="off" />
+            <input type="hidden" name="services" id="selectedServices" value="WordPress Site" />
+
+            <div class="form-row">
+              <div class="field">
+                <label for="contactName">Your Name</label>
+                <input
+                  id="contactName"
+                  name="name"
+                  type="text"
+                  placeholder="Your full name"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="contactEmail">Email Address</label>
+                <input
+                  id="contactEmail"
+                  name="email"
+                  type="email"
+                  placeholder="you@company.com"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="contactBudget">Project Scope</label>
+              <select id="contactBudget" name="budget">
+                <option value="Business Website">Business Website / Landing Page</option>
+                <option value="WooCommerce / Shopify Store" selected>WooCommerce / Shopify eCommerce Store</option>
+                <option value="Custom Plugin / Automation">Custom PHP Plugin / Scraping &amp; Automation</option>
+                <option value="Graphic Design / Branding / Social Media">Graphic Design, Branding &amp; Social Media Management</option>
+                <option value="Speed Optimization & Maintenance">Speed Optimization, SEO &amp; Maintenance</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="contactMessage">Project Details</label>
+              <textarea
+                id="contactMessage"
+                name="message"
+                placeholder="Tell me about your website goals, required plugins or integrations, and timeline..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+
+            <div class="form-footer">
+              <p class="form-note">Direct to venutunga@gmail.com</p>
+              <button type="submit" class="btn-pill btn-pill--accent btn-submit">
+                <span>Send Message</span>
+                <span class="arrow-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14" />
+                    <path d="m13 6 6 6-6 6" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Section 6: Full-Width Footer -->
+  <footer class="site-footer">
+    <div class="footer-shell">
+      <div class="footer-top">
+        <div>
+          <a href="#home" class="footer-brand">Venu Tunga<span>.</span></a>
+          <p class="footer-tagline">
+            WordPress &amp; Front-End Developer crafting responsive websites, WooCommerce
+            &amp; Shopify stores, and custom PHP solutions with a focus on speed and usability.
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-col-title">Navigation</p>
+          <ul class="footer-list">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-col-title">Connect</p>
+          <ul class="footer-list">
+            <li><a href="mailto:venutunga@gmail.com">venutunga@gmail.com</a></li>
+            <li><a href="tel:+919676683816">+91 96766 83816</a></li>
+            <li>
+              <a
+                href="https://www.linkedin.com/in/venu-tunga/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="footer-social-link"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                </svg>
+                <span>LinkedIn</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/venu5435"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="footer-social-link"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z" />
+                </svg>
+                <span>GitHub</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Venu Tunga. All rights reserved.</p>
+        <a href="#home" class="back-to-top">
+          <span>Back to top</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 19V5" />
+            <path d="m6 11 6-6 6 6" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const FRAME_COUNT = 118;
+      const FRAME_DIR = "smooth_video_99776abd_1080p1_gwr_video_mvp-ezgif-split";
+      const SMOOTHING = 10;
+
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const navbar = document.getElementById("navbar");
+
+      // Preloader elements & state
+      const preloader = document.getElementById("preloader");
+      const preloaderRing = document.getElementById("preloaderRing");
+      const preloaderCount = document.getElementById("preloaderCount");
+      const preloaderStatus = document.getElementById("preloaderStatus");
+      const preloaderBar = document.getElementById("preloaderBar");
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 80;
+      const MIN_PRELOAD_MS = 1150;
+      const preloadStart = performance.now();
+      let loadedFrames = 0;
+      let displayProgress = 0;
+      let preloaderDismissed = false;
+
+      function updatePreloaderUI(pct) {
+        const clamped = Math.min(100, Math.max(0, pct));
+        const intPct = Math.round(clamped);
+        if (preloaderCount) {
+          preloaderCount.innerHTML = `${String(intPct).padStart(2, "0")}<span>%</span>`;
+        }
+        if (preloaderRing) {
+          preloaderRing.style.strokeDashoffset = String(
+            RING_CIRCUMFERENCE * (1 - clamped / 100)
+          );
+        }
+        if (preloaderBar) {
+          preloaderBar.style.width = `${clamped}%`;
+        }
+        if (preloaderStatus) {
+          if (intPct < 45) preloaderStatus.textContent = "Loading Frames";
+          else if (intPct < 90) preloaderStatus.textContent = "Calibrating Motion";
+          else preloaderStatus.textContent = "Ready";
+        }
+      }
+
+      function dismissPreloader() {
+        if (preloaderDismissed) return;
+        preloaderDismissed = true;
+        updatePreloaderUI(100);
+
+        setTimeout(() => {
+          if (preloader) preloader.classList.add("is-exiting");
+          setTimeout(() => {
+            if (preloader) preloader.classList.add("is-done");
+            document.body.classList.remove("is-loading");
+            setTimeout(() => {
+              if (preloader) preloader.style.display = "none";
+            }, 980);
+          }, 160);
+        }, 160);
+      }
+
+      function animatePreloader() {
+        if (preloaderDismissed) return;
+        const elapsed = performance.now() - preloadStart;
+        const timeRatio = Math.min(1, elapsed / MIN_PRELOAD_MS);
+        const frameRatio = loadedFrames / FRAME_COUNT;
+        const targetPct = Math.min(timeRatio, frameRatio) * 100;
+
+        displayProgress += (targetPct - displayProgress) * 0.16;
+        if (targetPct >= 99.5 && displayProgress > 98.5) {
+          displayProgress = 100;
+        }
+        updatePreloaderUI(displayProgress);
+
+        if (displayProgress >= 100 || elapsed >= 3400) {
+          dismissPreloader();
+        } else {
+          requestAnimationFrame(animatePreloader);
+        }
+      }
+
+      requestAnimationFrame(animatePreloader);
+
+      const frames = new Array(FRAME_COUNT).fill(null);
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let viewWidth = window.innerWidth;
+      let viewHeight = window.innerHeight;
+
+      let targetFrame = 0;
+      let currentFrame = 0;
+      let renderedIndex = -1;
+      let lastTime = performance.now();
+      let rafId = null;
+
+      function frameUrl(index) {
+        const num = String(index + 1).padStart(3, "0");
+        return `${FRAME_DIR}/ezgif-frame-${num}.jpg`;
+      }
+
+      function getScrollProgress() {
+        const maxScroll = Math.max(
+          1,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+        return Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewWidth = window.innerWidth;
+        viewHeight = window.innerHeight;
+        canvas.width = Math.round(viewWidth * dpr);
+        canvas.height = Math.round(viewHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        targetFrame = getScrollProgress() * (FRAME_COUNT - 1);
+        renderedIndex = -1;
+        drawFrame(Math.round(currentFrame));
+      }
+
+      function findNearestLoaded(index) {
+        if (frames[index]) return index;
+        for (let offset = 1; offset < FRAME_COUNT; offset++) {
+          if (index - offset >= 0 && frames[index - offset]) return index - offset;
+          if (index + offset < FRAME_COUNT && frames[index + offset]) return index + offset;
+        }
+        return -1;
+      }
+
+      function drawFrame(index) {
+        const clamped = Math.min(FRAME_COUNT - 1, Math.max(0, index));
+        const availableIndex = findNearestLoaded(clamped);
+        if (availableIndex === -1 || availableIndex === renderedIndex) return;
+
+        const img = frames[availableIndex];
+        const imgW = img.width || img.naturalWidth;
+        const imgH = img.height || img.naturalHeight;
+        if (!imgW || !imgH) return;
+
+        const scale = Math.max(viewWidth / imgW, viewHeight / imgH);
+        const drawW = imgW * scale;
+        const drawH = imgH * scale;
+        const offsetX = (viewWidth - drawW) * 0.5;
+        const offsetY = (viewHeight - drawH) * 0.5;
+
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+        renderedIndex = availableIndex;
+      }
+
+      function tick(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        const diff = targetFrame - currentFrame;
+        if (Math.abs(diff) > 0.001) {
+          const factor = 1 - Math.exp(-SMOOTHING * dt);
+          currentFrame += diff * factor;
+          drawFrame(Math.round(currentFrame));
+          rafId = requestAnimationFrame(tick);
+        } else {
+          currentFrame = targetFrame;
+          drawFrame(Math.round(currentFrame));
+          rafId = null;
+        }
+      }
+
+      function scheduleRender() {
+        if (rafId === null) {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function onScroll() {
+        navbar.classList.toggle("is-scrolled", window.scrollY > 24);
+        targetFrame = getScrollProgress() * (FRAME_COUNT - 1);
+        scheduleRender();
+      }
+
+      async function loadFrame(index) {
+        const url = frameUrl(index);
+        try {
+          if (typeof createImageBitmap === "function") {
+            const res = await fetch(url);
+            if (!res.ok) return;
+            const blob = await res.blob();
+            frames[index] = await createImageBitmap(blob);
+          } else {
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+            frames[index] = img;
+          }
+
+          if (index === Math.round(currentFrame) || renderedIndex === -1) {
+            renderedIndex = -1;
+            drawFrame(Math.round(currentFrame));
+          }
+        } catch {
+          // Ignore individual frame fetch errors
+        } finally {
+          loadedFrames++;
+        }
+      }
+
+      async function preloadAll() {
+        const initialIndex = Math.round(targetFrame);
+        await loadFrame(initialIndex);
+
+        const concurrency = 8;
+        let next = 0;
+
+        async function worker() {
+          while (next < FRAME_COUNT) {
+            const idx = next++;
+            if (idx === initialIndex) continue;
+            await loadFrame(idx);
+          }
+        }
+
+        await Promise.all(Array.from({ length: concurrency }, worker));
+      }
+
+      // Reveal observer for below-the-fold sections
+      const revealEls = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.14 }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add("is-visible"));
+      }
+
+      // Keep maxScroll synced if document height changes after fonts/images load
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(() => {
+          targetFrame = getScrollProgress() * (FRAME_COUNT - 1);
+          scheduleRender();
+        }).observe(document.documentElement);
+      }
+
+      // Mobile navigation drawer toggle
+      const navToggle = document.getElementById("navToggle");
+      const mobileDrawer = document.getElementById("mobileDrawer");
+
+      if (navToggle && mobileDrawer) {
+        navToggle.addEventListener("click", () => {
+          const isOpen = mobileDrawer.classList.toggle("is-open");
+          navToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        mobileDrawer.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", () => {
+            mobileDrawer.classList.remove("is-open");
+            navToggle.setAttribute("aria-expanded", "false");
+          });
+        });
+
+        window.addEventListener("resize", () => {
+          if (window.innerWidth > 768 && mobileDrawer.classList.contains("is-open")) {
+            mobileDrawer.classList.remove("is-open");
+            navToggle.setAttribute("aria-expanded", "false");
+          }
+        });
+      }
+
+      // Service chip toggles & live FormSubmit AJAX contact submission
+      const chips = document.querySelectorAll(".chip");
+      const servicesInput = document.getElementById("selectedServices");
+      const contactForm = document.getElementById("contactForm");
+      const formStatus = document.getElementById("formStatus");
+
+      function syncServices() {
+        if (!servicesInput) return;
+        const active = Array.from(chips)
+          .filter((chip) => chip.classList.contains("is-active"))
+          .map((chip) => chip.dataset.service);
+        servicesInput.value = active.join(", ");
+      }
+
+      chips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          chip.classList.toggle("is-active");
+          syncServices();
+        });
+      });
+
+      if (contactForm && formStatus) {
+        const submitBtn = contactForm.querySelector('button[type="submit"]');
+        const submitLabel = submitBtn ? submitBtn.querySelector("span") : null;
+
+        contactForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const name = contactForm.elements.name.value.trim();
+          const email = contactForm.elements.email.value.trim();
+          const message = contactForm.elements.message.value.trim();
+          const budget = contactForm.elements.budget.value;
+          const services = servicesInput ? servicesInput.value : "";
+
+          if (!name || !email || !message) {
+            formStatus.textContent = "Please fill in your name, email, and project details.";
+            formStatus.classList.add("is-visible");
+            return;
+          }
+
+          if (submitBtn) submitBtn.disabled = true;
+          if (submitLabel) submitLabel.textContent = "Sending...";
+          formStatus.textContent = "Sending your message...";
+          formStatus.classList.add("is-visible");
+
+          try {
+            const res = await fetch("https://formsubmit.co/ajax/venutunga@gmail.com", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+              },
+              body: JSON.stringify({
+                name,
+                email,
+                services: services || "General Inquiry",
+                scope: budget,
+                message,
+                _subject: `New Portfolio Inquiry from ${name}`,
+                _template: "table",
+                _captcha: "false",
+              }),
+            });
+
+            if (!res.ok) throw new Error("Submission failed");
+
+            formStatus.textContent = `Thanks, ${name} — your inquiry has been sent to venutunga@gmail.com. I'll reply within 24 hours.`;
+            contactForm.reset();
+            chips.forEach((chip, i) => chip.classList.toggle("is-active", i === 0));
+            syncServices();
+          } catch {
+            const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
+            const body = encodeURIComponent(
+              `Name: ${name}\nEmail: ${email}\nServices: ${services}\nScope: ${budget}\n\n${message}`
+            );
+            formStatus.innerHTML = `Could not send automatically right now. <a href="mailto:venutunga@gmail.com?subject=${subject}&body=${body}" style="color:#ff5a1f;text-decoration:underline;">Click here to send via email</a>.`;
+          } finally {
+            if (submitBtn) submitBtn.disabled = false;
+            if (submitLabel) submitLabel.textContent = "Send Message";
+          }
+        });
+      }
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", resize, { passive: true });
+      window.addEventListener("load", onScroll, { passive: true });
+
+      targetFrame = getScrollProgress() * (FRAME_COUNT - 1);
+      currentFrame = targetFrame;
+      navbar.classList.toggle("is-scrolled", window.scrollY > 24);
+      resize();
+      preloadAll();
+    })();
+  </script>
+</body>
+</html>
